@@ -1,0 +1,11 @@
+socobis-war/web/pages/paie/employe/inc/historique.jsp
+socobis-war/web/pages/paie/employe/personnelnonvalide-fiche.jsp
+socobis-war/web/pages/paie/avancement/apresmouvement.jsp
+socobis-war/web/pages/paie/avancement/avancement-contrat.jsp
+socobis-war/web/pages/paie/avancement/avancement-fonction.jsp
+socobis-war/web/pages/paie/avancement/avancement-direction.jsp
+socobis-war/web/pages/paie/avancement/avancement-categorie.jsp
+socobis-war/web/pages/paie/avancement/avancement-fiche.jsp
+socobis-war/web/pages/paie/avancement/avancement-modif.jsp
+socobis-war/web/pages/paie/avancement/avancement-saisie.jsp
+socobis-war/web/pages/paie/avancement/avancement-liste.jsp

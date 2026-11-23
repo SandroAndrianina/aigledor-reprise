@@ -27,7 +27,7 @@
     //String libEntete[] = {"id", "matricule", "nom", "prenom", "sexe", "numero_cin", "direction", "service", "qualificationLib","departementLib","temporaire","etatLib"};
     String libEntete[] = {"id", "matricule", "nom", "prenom", "sexe", "direction", "service", "qualificationLib","departementLib","temporaire","etatLib"};
     PageRecherche pr = new PageRecherche(dr, request, listeCrt, listeInt, 3, libEntete, libEntete.length);
-    pr.setAWhere(" ORDER BY TO_NUMBER(REGEXP_SUBSTR(matricule, '^[0-9]+')) ASC");
+    //pr.setAWhere(" ORDER BY TO_NUMBER(REGEXP_SUBSTR(matricule, '^[0-9]+')) ASC");
     pr.setUtilisateur((user.UserEJB) session.getValue("u"));
     pr.setLien((String) session.getValue("lien"));
 
