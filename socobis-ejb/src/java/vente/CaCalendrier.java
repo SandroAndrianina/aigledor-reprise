@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
-import java.util.Locale;
 
 public class CaCalendrier {
     String[] listeMois;
@@ -184,4 +183,97 @@ public class CaCalendrier {
         System.out.println(res.size());
         return res.toArray(new CaJourDetailPourCalendrier[]{});
     }
+
+    public String intToStringDate(int mois, int annee){
+        if (mois < 1 || mois >12) {
+            return "error: month is out of range";
+        }
+
+        String result;
+        String[] months = new String[12];
+        months[0] = "janvier";
+        months[1] = "fevrier";
+        months[2] = "mars";
+        months[3] = "avril";
+        months[4] = "mai";
+        months[5] = "juin";
+        months[6] = "juillet";
+        months[7] = "aout";
+        months[8] = "septembre";
+        months[9] = "octobre";
+        months[10] = "novembre";
+        months[11] = "decembre";
+
+        for (int i = 0; i < months.length; i++) {
+            if ((mois-1) == i) {
+                result = months[i]+" "+annee;
+                return result;
+            }
+        }
+
+        return "error: can't merge the month and the year";
+
+    }
+
+    public Map<String, Map<Integer, Double>> calculerCaHebdomadaire(String dMin,String dMax,Connection c) throws Exception {
+        //0. the result
+        Map<String, Map<Integer, Double>> weeklyCA = new HashMap<>();
+
+        //1. retrieve the daily CA
+        CaJourDetailPourCalendrier res = new CaJourDetailPourCalendrier();
+
+        if(dMin==null||dMin.compareToIgnoreCase("")==0) {
+            dMin=Utilitaire.formatterDaty(Utilitaire.getDebutSemaine(Utilitaire.dateDuJourSql()));
+        }
+        String[] colInt={"daty"};
+        String[] valInt={dMin,dMax};
+
+        HashMap<String, Vector> dailyCARecords = CGenUtil.rechercher2D(res,colInt,valInt,"daty",c,"");
+
+        //2. visit each records of dailyCARecords
+        for (String keyDate : dailyCARecords.keySet()) { // visit each vector
+            for (Object CARecord : dailyCARecords.get(keyDate)) { // visit CA records inside each Vector
+
+                // 3.1.Cast the Object into CaJourDetailPourCalendrier
+                CaJourDetailPourCalendrier record = (CaJourDetailPourCalendrier) CARecord;
+
+                // 3.2.reads its month, year and "semainemois"
+                int mois = record.getMois();
+                int annee = record.getAnnee();
+                int semainemois = record.getSemainemois();
+                //the most important
+                double dailyMontant = record.getMontant();
+
+                //build the key
+                String key = this.intToStringDate(mois, annee); // "mois annee"
+
+                    if (!weeklyCA.containsKey(key)) { // 4.1.verify the month doesn't exist
+
+                        // 4.2.create the month in the Map if it doesn't exist
+                        Map<Integer, Double> listWeek = new HashMap<>();
+                        weeklyCA.put(key, listWeek);
+                
+                    }
+
+                    if (!weeklyCA.get(key).containsKey(semainemois)) { // 5.1.verify the week doesn't exist
+
+                        // 5.2.create the week in this month if it doesn't exist
+                        weeklyCA.get(key).put(semainemois, 0.0);
+
+                    }
+
+                    // 6.1.compute the new amount
+                    double currentSum = weeklyCA.get(key).getOrDefault(semainemois, 0.0);
+                    double newMontant = currentSum + dailyMontant;
+
+                    // 6.2.add the record's "montant" to that week's total
+                    weeklyCA.get(key).replace(semainemois, newMontant);
+
+            }
+        }
+
+        return weeklyCA;
+
+    }
+
 }
