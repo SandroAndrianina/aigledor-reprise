@@ -184,40 +184,60 @@ public class CaCalendrier {
         return res.toArray(new CaJourDetailPourCalendrier[]{});
     }
 
+    // public String intToStringDate(int mois, int annee){
+    //     if (mois < 1 || mois >12) {
+    //         return "error: month is out of range";
+    //     }
+
+    //     String result;
+    //     String[] months = new String[12];
+    //     months[0] = "janvier";
+    //     months[1] = "fevrier";
+    //     months[2] = "mars";
+    //     months[3] = "avril";
+    //     months[4] = "mai";
+    //     months[5] = "juin";
+    //     months[6] = "juillet";
+    //     months[7] = "aout";
+    //     months[8] = "septembre";
+    //     months[9] = "octobre";
+    //     months[10] = "novembre";
+    //     months[11] = "decembre";
+
+    //     for (int i = 0; i < months.length; i++) {
+    //         if ((mois-1) == i) {
+    //             result = months[i]+" "+annee;
+    //             return result;
+    //         }
+    //     }
+
+    //     return "error: can't merge the month and the year";
+
+    // }
+
     public String intToStringDate(int mois, int annee){
         if (mois < 1 || mois >12) {
             return "error: month is out of range";
         }
 
         String result;
-        String[] months = new String[12];
-        months[0] = "janvier";
-        months[1] = "fevrier";
-        months[2] = "mars";
-        months[3] = "avril";
-        months[4] = "mai";
-        months[5] = "juin";
-        months[6] = "juillet";
-        months[7] = "aout";
-        months[8] = "septembre";
-        months[9] = "octobre";
-        months[10] = "novembre";
-        months[11] = "decembre";
 
-        for (int i = 0; i < months.length; i++) {
-            if ((mois-1) == i) {
-                result = months[i]+" "+annee;
-                return result;
-            }
+        String m = Integer.toString(mois);
+        String a = Integer.toString(annee);
+
+        if (mois < 10) {
+            result = a+"-0"+m;
+            return result;
         }
 
-        return "error: can't merge the month and the year";
+        result = a+"-"+m;
+        return result;
 
     }
 
     public Map<String, Map<Integer, Double>> calculerCaHebdomadaire(String dMin,String dMax,Connection c) throws Exception {
         //0. the result
-        Map<String, Map<Integer, Double>> weeklyCA = new HashMap<>();
+        Map<String, Map<Integer, Double>> weeklyCA = new TreeMap<>();
 
         //1. retrieve the daily CA
         CaJourDetailPourCalendrier res = new CaJourDetailPourCalendrier();
