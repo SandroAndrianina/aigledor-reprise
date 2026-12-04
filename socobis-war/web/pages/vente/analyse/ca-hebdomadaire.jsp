@@ -216,7 +216,13 @@ try {
                 for (Map.Entry<String, Map<Integer, Double>> monthEntry
                         : weeklyCA.entrySet()) {
 
-                    String month = monthEntry.getKey();
+                    String yearMonth = monthEntry.getKey();
+
+                    String[] splitDate = yearMonth.split('-');
+
+                    int monthIndex = Integer.parseInt(splitDate[1]);
+
+                    String month = mois[monthIndex-1];
 
                     // Sort weeks numerically
                     Map<Integer, Double> weeks =
@@ -231,7 +237,7 @@ try {
                         totalMonth += amount;
                 %>
                     <tr>
-                        <td class="month"><%=month%></td>
+                        <td class="month"><% out.println(splitDate[0]+" "+month); %></td>
                         <td>Semaine <%=weekEntry.getKey()%></td>
                         <td><%=String.format("%,.2f", amount)%></td>
                     </tr>
