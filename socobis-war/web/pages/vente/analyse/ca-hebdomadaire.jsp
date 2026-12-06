@@ -50,6 +50,8 @@
 Connection c = null;
 
 try {
+    out.println("TEST JSP EXECUTION");
+
     // 1. APJ session context
     String lien = (String) session.getValue("lien");
     user.UserEJB u = (user.UserEJB) session.getValue("u");
@@ -218,7 +220,7 @@ try {
 
                     String yearMonth = monthEntry.getKey();
 
-                    String[] splitDate = yearMonth.split('-');
+                    String[] splitDate = yearMonth.split("-");
 
                     int monthIndex = Integer.parseInt(splitDate[1]);
 
