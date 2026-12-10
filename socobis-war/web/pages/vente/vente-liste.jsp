@@ -152,6 +152,43 @@
 
     pr.getFormu().changerEnChamp(liste);
     pr.creerObjetPage(libEntete, colSomme);
+    System.out.println(pr.getListe().length);
+    System.out.println(pr.getListe()[0].getClass().getName());
+
+    // les 6 totaux de la page actuelle
+    double montantttc = 0;	
+    double montantpaye  = 0;
+    double montantreste	 = 0;
+    double montantTtcAr	 = 0;
+    double montantpayeAr	= 0;
+    double montantresteAr	= 0;
+
+    //parcourir les ventes 
+    for(int i=0; i<pr.getListe().length; i++){
+
+        VenteLib vente = (VenteLib) pr.getListe()[i];
+        
+        montantttc +=	vente.getMontantttc();
+        montantpaye +=	vente.getMontantpaye();
+        montantreste +=	vente.getMontantreste();
+        montantTtcAr +=	vente.getMontantTtcAr();
+        montantpayeAr +=	vente.getMontantpayeAr();
+        montantresteAr +=	vente.getMontantresteAr();
+
+        System.out.println(
+        "Vente : TTC=" + vente.getMontantttc()
+        + " | Payé=" + vente.getMontantpaye()
+        + " | Reste=" + vente.getMontantreste()
+    );
+
+    }
+
+    System.out.println("Montant TTC : " + montantttc);
+    System.out.println("Montant payé : " + montantpaye);
+    System.out.println("Montant restant : " + montantreste);
+    System.out.println("Montant TTC (Ar) : " + montantTtcAr);
+    System.out.println("Montant payé (Ar) : " + montantpayeAr);
+    System.out.println("Montant restant (Ar) : " + montantresteAr);
 
     Map<String,String> lienTab=new HashMap();
     lienTab.put("modifier",pr.getLien() + "?but=vente/vente-modif.jsp");
@@ -247,8 +284,36 @@
             </div>
 
         </form>
-        <%
-            out.println(pr.getTableauRecap().getHtml());%>
+            <%
+            out.println(pr.getTableauRecap().getHtml());
+            %>
+
+            <h3>Récapitulatif de la page actuelle</h3>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Nombre de ventes</th>
+                        <th>Somme TTC</th>
+                        <th>Somme payée</th>
+                        <th>Somme restante</th>
+                        <th>Somme TTC (Ar)</th>
+                        <th>Somme payée (Ar)</th>
+                        <th>Somme restante (Ar)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><%= pr.getListe().length %></td>
+                        <td><%= String.format("%,.2f", montantttc) %></td>
+                        <td><%= String.format("%,.2f", montantpaye) %></td>
+                        <td><%= String.format("%,.2f", montantreste) %></td>
+                        <td><%= String.format("%,.2f", montantTtcAr) %></td>
+                        <td><%= String.format("%,.2f", montantpayeAr) %></td>
+                        <td><%= String.format("%,.2f", montantresteAr) %></td>
+                    </tr>
+                </tbody>
+            </table>
         <br>
 
         <%

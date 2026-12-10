@@ -5,10 +5,14 @@ import utilitaire.UtilDB;
 import utilitaire.Utilitaire;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
+
+import vente.VenteCaEvolution;
 
 public class CaCalendrier {
     String[] listeMois;
@@ -265,4 +269,94 @@ public class CaCalendrier {
 
     }
 
+    int convertMois(String lib) {
+        return Integer.parseInt(lib.split("/")[0]);
+    }
+
+    int convertAnnee(String lib) {
+        return Integer.parseInt(lib.split("/")[1]);
+    }
+
+    public int getSemainemois(Date daty, Connection c) throws Exception{
+        int semainemois;
+        String sql = "SELECT ca_j.semainemois "
+                + "FROM CA_JOUR_DETAILS_CA ca_j "
+                + "JOIN VENTE_CA_EVOLUTION v_ca "
+                + "ON ca_j.daty = v_ca.daty "
+                + "WHERE v_ca.daty = ? "
+                + "LIMIT 1";
+        //eviter les injections SQL
+        PreparedStatement statement;
+        statement = c.prepareStatement(sql);
+        statement.setDate(1, new java.sql.Date(daty.getTime()));
+        ResultSet res = statement.executeQuery();
+
+        if(res.next()) {
+            semainemois = res.getInt("semainemois");
+        }else{
+            semainemois = 1;
+        }
+
+        return semainemois;
+    }
+
+    public Map<String, Map<Integer, Integer>> calculerNbVenteHebdo(String dMin,String dMax,Connection c) throws Exception{
+        //0. the result
+        Map<String, Map<Integer, Integer>> weeklyNbVente = new TreeMap<>();
+
+        //1. retrieve the daily NB vente
+        VenteCaEvolution res = new VenteCaEvolution();
+
+        if(dMin==null||dMin.compareToIgnoreCase("")==0) {
+            dMin=Utilitaire.formatterDaty(Utilitaire.getDebutSemaine(Utilitaire.dateDuJourSql()));
+        }
+        String[] colInt={"daty"};
+        String[] valInt={dMin,dMax};
+
+        HashMap<String, Vector> dailyNbVente = CGenUtil.rechercher2D(res,colInt,valInt,"daty",c,"");
+
+        //2. visit each records of dailyCARecords
+        for (String keyDate : dailyNbVente.keySet()) { // visit each vector
+            for (Object VenteRecord : dailyNbVente.get(keyDate)) { // visit CA records inside each Vector
+
+                // 3.1.Cast the Object into CaJourDetailPourCalendrier
+                VenteCaEvolution record = (VenteCaEvolution) VenteRecord;
+
+                // 3.2.reads its month, year and "semainemois"
+                int mois = this.convertMois(record.getMoisanneelib());
+                int annee = this.convertAnnee(record.getMoisanneelib());
+                int semainemois = this.getSemainemois(record.getDaty(), c);
+                //the most important
+                int NbVenteDaily = (int) record.getVentes_jour();
+
+                //build the key
+                String key = this.intToStringDate(mois, annee); // "mois annee"
+
+                    if (!weeklyNbVente.containsKey(key)) { // 4.1.verify the month doesn't exist
+
+                        // 4.2.create the month in the Map if it doesn't exist
+                        Map<Integer, Integer> listWeek = new HashMap<>();
+                        weeklyNbVente.put(key, listWeek);
+                
+                    }
+
+                    if (!weeklyNbVente.get(key).containsKey(semainemois)) { // 5.1.verify the week doesn't exist
+
+                        // 5.2.create the week in this month if it doesn't exist
+                        weeklyNbVente.get(key).put(semainemois, 0);
+
+                    }
+
+                    // 6.1.compute the new amount
+                    int currentSum = weeklyNbVente.get(key).getOrDefault(semainemois, 0);
+                    int newNbVente = currentSum + NbVenteDaily;
+
+                    // 6.2.add the record's "montant" to that week's total
+                    weeklyNbVente.get(key).replace(semainemois, newNbVente);
+
+            }
+        }
+
+        return weeklyNbVente;
+    }
 }
