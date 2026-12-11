@@ -1,0 +1,42 @@
+Parfait. Tu as 3 copies de chaque bibliothèque.
+
+**Nous allons travailler sur celles de&#x20;**`build-file/lib/`, qui constituent notre référence pour la décompilation. On ne touche pas aux originaux.
+
+### **Étape 1 — Installer CFR**
+
+```
+brew install cfr-decompiler
+```
+
+### **Étape 2 — Décompiler les deux JAR**
+
+Depuis la racine de ton projet :
+
+```
+mkdir -p decompiled/apj-core
+mkdir -p decompiled/apj-core2
+```
+
+Puis :
+
+```
+cfr-decompiler build-file/lib/apj-core.jar --outputdir decompiled/apj-core
+```
+
+```
+cfr-decompiler build-file/lib/apj-core2.jar --outputdir decompiled/apj-core2
+```
+
+### **Étape 3 — Vérifier**
+
+```
+find decompiled -name "*.java" | wc -l
+```
+
+Tu obtiendras le nombre total de fichiers Java reconstruits.
+
+Objectif de cette étape
+
+Avoir les deux bibliothèques entièrement décompilées et modifiables.
+
+**Envoie-moi le résultat de l'installation CFR avant de poursuivre.**
