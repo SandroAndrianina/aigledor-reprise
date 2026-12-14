@@ -152,8 +152,6 @@
 
     pr.getFormu().changerEnChamp(liste);
     pr.creerObjetPage(libEntete, colSomme);
-    System.out.println(pr.getListe().length);
-    System.out.println(pr.getListe()[0].getClass().getName());
 
     Map<String,String> lienTab=new HashMap();
     lienTab.put("modifier",pr.getLien() + "?but=vente/vente-modif.jsp");
@@ -249,9 +247,8 @@
             </div>
 
         </form>
-            <%
-            out.println(pr.getTableauRecap().getHtml());
-            %>
+        <%
+            out.println(pr.getTableauRecap().getHtml());%>
         <br>
 
         <%

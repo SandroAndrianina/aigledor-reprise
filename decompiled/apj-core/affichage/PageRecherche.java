@@ -22,6 +22,8 @@ import bean.CGenUtil;
 import bean.ClassMAPTable;
 import bean.ListeColonneTable;
 import bean.ResultatEtSomme;
+import change.TauxDeChange;
+
 import com.google.gson.Gson;
 import constante.ConstanteAffichage;
 import java.lang.reflect.Field;
@@ -39,6 +41,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringEscapeUtils;
 import utilitaire.UtilDB;
 import utilitaire.Utilitaire;
+import change.*;
 
 public class PageRecherche
 extends Page {
@@ -856,9 +859,11 @@ extends Page {
 
         for (int i = 0; i < nbColSomme; i++) {
             data[0][i + 2] = Utilitaire.formaterAr(
-                String.valueOf(this.rs.getSommeEtNombre()[i])
+                String.valueOf(this.convertToEuro(this.rs.getSommeEtNombre()[i], null))
             );
         }
+
+        // comment prendre la connexion ???
 
         // 2. Totaux de la page actuelle uniquement
         data[1][0] = "Page actuelle";
@@ -869,7 +874,7 @@ extends Page {
                 String.valueOf(
                     AdminGen.calculSommeDouble(
                         this.getListe(),
-                        this.getColSomme()[i]
+                        this.convertToEuro(this.getColSomme()[i], null) // est-ce que cela marche ?
                     )
                 )
             );
@@ -879,6 +884,19 @@ extends Page {
         t.setTitre(RB.getString("recapitulation"));
         t.setIsRecap(true);
         this.setTableauRecap(t);
+    }
+
+    public double convertToEuro(double money, Connection c) throws Exception {
+        double result = 0;
+
+        TauxDeChange t = new TauxDeChange();
+        String daty = null;
+        String iddevise = "EUR";
+        double tauxChange = t.getLastTaux(c, daty, iddevise);
+
+        result = money/tauxChange;
+
+        return result;
     }
 
     public int getNombrePage() {
