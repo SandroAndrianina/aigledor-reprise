@@ -1,0 +1,1 @@
+mkdir -p decompiled && cfr-decompiler build-file/lib/apj-core.jar --outputdir decompiled
