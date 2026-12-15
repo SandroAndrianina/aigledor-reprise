@@ -1,0 +1,1 @@
+tail -f ~/dev/wildfly-10.0.0.Final/standalone/log/server.log

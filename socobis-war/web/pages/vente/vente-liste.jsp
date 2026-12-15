@@ -152,6 +152,9 @@
 
     pr.getFormu().changerEnChamp(liste);
     pr.creerObjetPage(libEntete, colSomme);
+    System.out.println("Nombre d'elements : " + pr.getListe().length);
+
+    
 
     Map<String,String> lienTab=new HashMap();
     lienTab.put("modifier",pr.getLien() + "?but=vente/vente-modif.jsp");
